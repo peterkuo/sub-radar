@@ -61,3 +61,11 @@ node tools/preview.mjs
 
 - 查核日期：2026-12-26（開工前已完整閱讀 `webApp/AGENTS.md`、`webapp-kit/AGENTS.md`、`START.md`、`publishing.md`、`docs/TASTE.md`、`languages.md`、`legal.md` 及 `design.md` 相關章節；`audit.mjs report sub-radar` 尚未入帳屬正常新專案）。
 - Local 測試清單：完成後已於 `webapp-kit` 執行 `node tools/catalog.mjs --add sub-radar` 與 `--refresh` 登記。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T15:58:34.201Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sub-radar（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sub-radar/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sub-radar --sync --queue` 投遞至 `webApps` 待合批收錄。
