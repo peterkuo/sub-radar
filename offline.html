@@ -1,0 +1,3353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Sub Radar — a private, zero-login subscription spend tracker with multi-currency totals and .ics renewal reminders.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sub Radar">
+  <meta property="og:description" content="Track recurring streaming, cloud, AI, and SaaS bills offline. Multi-currency totals and .ics renewal calendar export, zero bank login.">
+  <title>Sub Radar</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-muted: #ece9df;
+  --ink: #222c26;
+  --muted: #56635b;
+  --accent: #2f5d50;
+  --accent-hover: #254b40;
+  --accent-soft: #e2ebe7;
+  --line: #dcd8cc;
+  --warn: #8f560d;
+  --warn-bg: #f7eedc;
+  --danger: #9e322a;
+  --danger-bg: #f8ebe9;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(28px, 4.5svh, 52px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.error-bar {
+  width: min(100%, 1080px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #e2bdb9;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.error-bar[hidden] { display: none; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.shell {
+  width: min(100%, 1080px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header: calm, R042 selectable pure text version + by TaiOne, R100 slim */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+#appTitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.release-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: nowrap;
+}
+.author-by { color: var(--muted); opacity: 0.88; }
+
+button, select, input, #offline, .file-btn {
+  font: inherit;
+  color: inherit;
+  min-height: var(--tap-min);
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+
+button, #offline, .file-btn {
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  text-decoration: none;
+  transition: background-color 0.14s ease, opacity 0.14s ease, transform 0.08s ease;
+}
+
+button:active, .file-btn:active {
+  transform: scale(0.985);
+}
+
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--line); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fffef9;
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 500;
+}
+.btn-secondary:hover { background: var(--surface-muted); }
+
+.btn-subtle {
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-weight: 500;
+}
+.btn-subtle:hover { background: var(--line); }
+
+.btn-sm { font-size: 0.9rem; padding: 6px 12px; }
+.btn-full { width: 100%; }
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid #d9b5b1;
+  font-weight: 500;
+}
+.btn-danger-ghost:hover { background: var(--danger-bg); }
+
+.btn-danger-text {
+  background: transparent;
+  color: var(--danger);
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: var(--tap-min);
+}
+.btn-danger-text:hover { background: var(--danger-bg); }
+
+.text-btn {
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  min-height: 36px;
+}
+
+select, input[type="text"], input[type="number"], input[type="date"], input[type="search"] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 8px 11px;
+  min-width: 0;
+}
+
+/* Main two-column responsive layout */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .workspace {
+    grid-template-columns: minmax(320px, 370px) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .radar-panel {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+.radar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-amount {
+  display: block;
+  font-size: clamp(1.95rem, 6vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.currency-pick select {
+  min-height: var(--tap-min);
+  font-weight: 600;
+  font-size: 0.92rem;
+  background: var(--surface-muted);
+  border: 0;
+  padding-inline: 12px 10px;
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.kpi-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.kpi-value {
+  font-size: 0.98rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.breakdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.category-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  gap: 2px;
+  overflow: hidden;
+}
+
+.category-seg {
+  height: 100%;
+  min-width: 4px;
+  transition: width 0.25s ease, opacity 0.2s ease;
+}
+
+.category-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: var(--surface-muted);
+  color: var(--ink);
+  border: 1px solid transparent;
+  gap: 6px;
+}
+.cat-chip:hover { border-color: var(--line); }
+.cat-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.cat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.primary-actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 10px;
+}
+.primary-actions button {
+  padding-inline: 10px;
+  font-size: 0.96rem;
+  white-space: normal;
+  text-align: center;
+}
+
+.sample-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--muted);
+  background: var(--surface-muted);
+  border-radius: 12px;
+  padding: 6px 8px 6px 12px;
+}
+.sample-notice .btn-danger-text {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Right panel: search + sort + subscription cards */
+.list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.search-wrap svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-wrap input {
+  width: 100%;
+  padding-inline-start: 36px;
+  font-size: 0.95rem;
+}
+
+.sort-wrap select {
+  max-width: 10rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sub-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: start;
+  min-height: 70px;
+}
+.sub-card:hover {
+  border-color: #c2beb0;
+  background: #ffffff;
+}
+.sub-card.is-paused {
+  opacity: 0.68;
+  background: var(--surface-muted);
+}
+
+.sub-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sub-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fffef9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.sub-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sub-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.sub-name {
+  font-weight: 650;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge-soon {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.badge-paused {
+  background: #e1ded6;
+  color: var(--muted);
+}
+
+.sub-details {
+  font-size: 0.84rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.sub-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub-price {
+  font-size: 1.02rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sub-eq {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.empty-state {
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.empty-state[hidden] { display: none; }
+.empty-state h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+.empty-state p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.94rem;
+}
+
+/* Dialogs */
+dialog {
+  color: var(--ink);
+  width: min(94vw, 31rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 50px #1e262133;
+}
+dialog::backdrop {
+  background: #1e262160;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.18rem;
+}
+
+.preset-block { margin-bottom: 12px; }
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 0.83rem;
+  background: var(--surface-muted);
+  border-radius: 999px;
+}
+.preset-chip:hover { background: var(--line); }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 11px;
+  min-width: 0;
+}
+.field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field input, .field select {
+  width: 100%;
+  font-size: 1rem;
+}
+
+.field-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+.field-grow { flex: 1 1 auto; }
+.field-narrow { flex: 0 0 7.6rem; }
+@media (max-width: 390px) {
+  .field-row { flex-direction: column; align-items: stretch; gap: 0; }
+  .field-narrow { flex: 1 1 auto; }
+}
+
+.preview-pill {
+  margin: -2px 0 12px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  margin-block: 6px 12px;
+  cursor: pointer;
+  min-height: var(--tap-min);
+}
+.checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.form-error {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.form-error[hidden] { display: none; }
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.dialog-actions-end {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* Help dialog sections */
+.help-top-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 65%;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.guide-copy p {
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.accordion {
+  margin-block: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.accordion summary {
+  min-height: 46px;
+  padding-block: 10px;
+  font-weight: 650;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: disclosure-closed inside;
+}
+.accordion[open] summary { list-style: disclosure-open inside; }
+.muted-small {
+  margin: 2px 0 10px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.rates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.rate-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 5px 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.rate-item input {
+  width: 5.5rem;
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.file-btn {
+  position: relative;
+  text-align: center;
+}
+.danger-zone {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.92rem;
+}
+
+#offline {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 1rem;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#offline small { color: var(--muted); font-weight: 500; }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-muted);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+#helpDialog h3 { margin: 14px 0 4px; font-size: 0.98rem; }
+#helpDialog p { margin-top: 0.25rem; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* R098 Top Layer Toast / Undo */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 28rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px #0004;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.toast-undo {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8b65e;
+  color: #1f2722;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.toast-undo[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBar" class="error-bar" role="alert" hidden>
+    <span data-i18n="errorBanner">Something went wrong while loading saved data.</span>
+    <div class="error-actions">
+      <button id="reloadApp" type="button" class="btn-subtle" data-i18n="reloadBtn">Reload</button>
+      <button id="resetCorrupt" type="button" class="btn-danger-ghost" data-i18n="resetLocalBtn">Reset local data</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5"/>
+            <circle cx="12" cy="12" r="4.5" stroke-opacity="0.55"/>
+            <line x1="12" y1="12" x2="18" y2="6.2"/>
+            <circle cx="16.2" cy="7.9" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <strong id="appTitle">Sub Radar</strong>
+        <span class="release-line" dir="ltr">
+          <small id="version"></small>
+          <small class="author-by">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <aside class="radar-panel" aria-label="Summary">
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="eyebrow" data-i18n="monthlyTotal">Monthly spend</span>
+              <output id="monthlyTotal" class="hero-amount" dir="ltr">$0.00</output>
+            </div>
+            <label class="currency-pick">
+              <span class="sr-only" data-i18n="baseCurrency">Display currency</span>
+              <select id="baseCurrency" aria-label="Display currency"></select>
+            </label>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <span class="kpi-label" data-i18n="annualTotal">Yearly</span>
+              <span id="annualTotal" class="kpi-value" dir="ltr">$0.00</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label" data-i18n="dueIn30">Next 30d</span>
+              <span id="due30Total" class="kpi-value" dir="ltr">$0.00</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label" data-i18n="activeLabel">Active</span>
+              <span id="activeCountLabel" class="kpi-value" dir="ltr">0</span>
+              <span id="pausedCountLabel" class="kpi-sub"></span>
+            </div>
+          </div>
+
+          <div class="breakdown-block">
+            <div class="breakdown-head">
+              <span class="eyebrow" data-i18n="upcomingBreakdown">Category breakdown</span>
+              <button id="clearCatFilter" type="button" class="text-btn" hidden data-i18n="clearFilter">Clear</button>
+            </div>
+            <div id="categoryBar" class="category-bar" aria-hidden="true"></div>
+            <div id="categoryLegend" class="category-legend"></div>
+          </div>
+        </section>
+
+        <div class="primary-actions">
+          <button id="addBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span data-i18n="addSub">Add subscription</span>
+          </button>
+          <button id="exportIcsBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2.5"/>
+              <line x1="8" y1="3" x2="8" y2="7"/>
+              <line x1="16" y1="3" x2="16" y2="7"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span data-i18n="exportIcs">Export .ics</span>
+          </button>
+        </div>
+
+        <div id="sampleNotice" class="sample-notice" hidden>
+          <span data-i18n="sampleBanner">Sample data loaded so you can try everything right away.</span>
+          <button id="clearSamplesBtn" type="button" class="btn-danger-text" data-i18n="clearSamples">Clear sample data</button>
+        </div>
+      </aside>
+
+      <section class="list-panel" aria-label="Subscriptions">
+        <div class="toolbar">
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+            <span class="sr-only" data-i18n="searchLabel">Search subscriptions</span>
+            <input id="searchInput" type="search" placeholder="Search services or notes…">
+          </label>
+          <label class="sort-wrap">
+            <span class="sr-only" data-i18n="sortLabel">Sort by</span>
+            <select id="sortSelect" aria-label="Sort by">
+              <option value="renewal" data-i18n="sortRenewal">Next renewal</option>
+              <option value="amount" data-i18n="sortAmount">Highest monthly</option>
+              <option value="name" data-i18n="sortName">Name</option>
+            </select>
+          </label>
+        </div>
+
+        <ul id="subList" class="sub-list" aria-live="polite"></ul>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="4"/>
+            <line x1="12" y1="12" x2="18.2" y2="5.8"/>
+          </svg>
+          <h2 id="emptyTitle" data-i18n="emptyTitle">No subscriptions yet</h2>
+          <p id="emptyDesc" data-i18n="emptyHint">Add your streaming, cloud, AI, or SaaS plans to track monthly totals and export renewal reminders.</p>
+          <div class="empty-actions">
+            <button id="emptyActionBtn" type="button" class="btn-secondary" data-i18n="loadSamples">Load sample data</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="subDialog" aria-labelledby="subDialogTitle">
+    <form id="subForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="subDialogTitle" data-i18n="newSub">Add subscription</h2>
+        <button id="subCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+
+      <div id="presetBlock" class="preset-block">
+        <span class="field-label" data-i18n="quickPresets">Quick presets</span>
+        <div id="presetChips" class="preset-chips"></div>
+      </div>
+
+      <div class="field">
+        <label for="subName" data-i18n="fieldName">Service name</label>
+        <input id="subName" type="text" maxlength="80" autocomplete="off" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field field-grow">
+          <label for="subAmount" data-i18n="fieldAmount">Price</label>
+          <input id="subAmount" type="number" inputmode="decimal" min="0.01" step="any" required>
+        </div>
+        <div class="field field-narrow">
+          <label for="subCurrency" data-i18n="fieldCurrency">Currency</label>
+          <select id="subCurrency"></select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field field-grow">
+          <label for="subCycle" data-i18n="fieldCycle">Billing cycle</label>
+          <select id="subCycle">
+            <option value="monthly" data-i18n="cycle_monthly">Monthly</option>
+            <option value="yearly" data-i18n="cycle_yearly">Yearly</option>
+            <option value="quarterly" data-i18n="cycle_quarterly">Quarterly</option>
+            <option value="weekly" data-i18n="cycle_weekly">Weekly</option>
+            <option value="custom" data-i18n="cycle_custom">Every N days</option>
+          </select>
+        </div>
+        <div id="customDaysWrap" class="field field-narrow" hidden>
+          <label for="subCustomDays" data-i18n="fieldCustomDays">Days</label>
+          <input id="subCustomDays" type="number" inputmode="numeric" min="1" max="3650" value="30">
+        </div>
+      </div>
+
+      <p id="monthlyPreview" class="preview-pill" dir="ltr"></p>
+
+      <div class="field-row">
+        <div class="field field-grow">
+          <label for="subNextDate" data-i18n="fieldNextDate">Next renewal date</label>
+          <input id="subNextDate" type="date" required>
+        </div>
+        <div class="field field-narrow">
+          <label for="subReminder" data-i18n="fieldReminder">Reminder</label>
+          <select id="subReminder">
+            <option value="3" data-i18n="remind_3">3 days before</option>
+            <option value="1" data-i18n="remind_1">1 day before</option>
+            <option value="7" data-i18n="remind_7">7 days before</option>
+            <option value="0" data-i18n="remind_0">No alarm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="subCategory" data-i18n="fieldCategory">Category</label>
+        <select id="subCategory"></select>
+      </div>
+
+      <div class="field">
+        <label for="subNote" data-i18n="fieldNote">Note (optional)</label>
+        <input id="subNote" type="text" maxlength="200" autocomplete="off">
+      </div>
+
+      <label class="checkbox-row">
+        <input id="subActive" type="checkbox" checked>
+        <span data-i18n="fieldActive">Include in active spend &amp; calendar export</span>
+      </label>
+
+      <p id="formError" class="form-error" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button id="subDeleteBtn" type="button" class="btn-danger-ghost" hidden data-i18n="delete">Delete</button>
+        <div class="dialog-actions-end">
+          <button id="subCancelBtn" type="button" class="btn-subtle" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-i18n="save">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close" class="icon-btn">×</button>
+    </form>
+
+    <div class="help-top-controls">
+      <button id="shareBtn" type="button" class="btn-secondary btn-full">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5"/>
+          <circle cx="6" cy="12" r="2.5"/>
+          <circle cx="18" cy="19" r="2.5"/>
+          <line x1="8.2" y1="10.7" x2="15.8" y2="6.3"/>
+          <line x1="8.2" y1="13.3" x2="15.8" y2="17.7"/>
+        </svg>
+        <span data-i18n="shareApp">Share Sub Radar</span>
+      </button>
+
+      <label class="lang-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+    </div>
+
+    <div class="guide-copy">
+      <p id="guideIntro"></p>
+      <p id="guideMulti"></p>
+      <p id="guideIcs"></p>
+      <p id="guidePrivacy"></p>
+    </div>
+
+    <details id="ratesPanel" class="accordion">
+      <summary data-i18n="ratesTitle">Exchange rates (offline reference)</summary>
+      <p class="muted-small" data-i18n="ratesHint"></p>
+      <div id="ratesGrid" class="rates-grid" dir="ltr"></div>
+      <button id="resetRatesBtn" type="button" class="btn-subtle btn-sm" data-i18n="resetRates">Reset reference rates</button>
+    </details>
+
+    <details id="backupPanel" class="accordion">
+      <summary data-i18n="backupTitle">Backup &amp; data</summary>
+      <p class="muted-small" data-i18n="backupHint"></p>
+      <div class="backup-actions">
+        <button id="exportJsonBtn" type="button" class="btn-secondary" data-i18n="exportJson">Export JSON backup</button>
+        <label class="btn-subtle file-btn" for="importJsonInput">
+          <span data-i18n="importJson">Import JSON backup</span>
+          <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <div class="danger-zone">
+        <button id="clearAllBtn" type="button" class="btn-danger-ghost" data-i18n="clearAll">Clear all data</button>
+      </div>
+    </details>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-i18n="otherApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sub-radar&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-i18n="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Product strings (complete en + zh-TW + zh-CN for Beta; other locales fall back to en
+// while shared shell keys in locales.js stay fully translated across all 18 languages).
+const appText = {
+  "en": {
+    "appName": "Sub Radar",
+    "betaBadge": "Beta",
+    "tagline": "Private recurring spend tracker. Zero bank login.",
+    "monthlyTotal": "Monthly spend",
+    "annualTotal": "Yearly",
+    "activeLabel": "Active",
+    "activeCount": "{n} active",
+    "pausedCount": "{n} paused",
+    "dueIn30": "Next 30d",
+    "baseCurrency": "Display currency",
+    "addSub": "Add subscription",
+    "exportIcs": "Export .ics",
+    "exportIcsAria": "Export renewal reminders as .ics calendar file",
+    "searchLabel": "Search subscriptions",
+    "searchPlaceholder": "Search services or notes…",
+    "sortLabel": "Sort by",
+    "sortRenewal": "Next renewal",
+    "sortAmount": "Highest monthly",
+    "sortName": "Name",
+    "allCategories": "All",
+    "sampleBanner": "Sample data loaded.",
+    "clearSamples": "Clear sample data",
+    "loadSamples": "Load sample data",
+    "emptyTitle": "No subscriptions yet",
+    "emptyHint": "Add your streaming, cloud, AI, or SaaS plans to track monthly totals and export renewal reminders.",
+    "emptyFilter": "No matching subscriptions.",
+    "resetFilter": "Show all",
+    "cat_streaming": "Streaming",
+    "cat_music": "Music",
+    "cat_cloud": "Cloud",
+    "cat_ai": "AI",
+    "cat_productivity": "Productivity",
+    "cat_gaming": "Gaming",
+    "cat_news": "News",
+    "cat_fitness": "Fitness",
+    "cat_other": "Other",
+    "cycle_monthly": "Monthly",
+    "cycle_yearly": "Yearly",
+    "cycle_quarterly": "Quarterly",
+    "cycle_weekly": "Weekly",
+    "cycle_custom": "Every {n} days",
+    "cycleShort_monthly": "/mo",
+    "cycleShort_yearly": "/yr",
+    "cycleShort_quarterly": "/qtr",
+    "cycleShort_weekly": "/wk",
+    "cycleShort_custom": "/{n}d",
+    "perMonthEq": "{amt}/mo",
+    "dueToday": "Due today",
+    "dueTomorrow": "Tomorrow",
+    "dueInDays": "In {n}d",
+    "overdueDays": "{n}d ago",
+    "paused": "Paused",
+    "editSub": "Edit subscription",
+    "newSub": "Add subscription",
+    "quickPresets": "Quick presets",
+    "fieldName": "Service name",
+    "fieldNamePlaceholder": "e.g. Netflix, iCloud+, Notion",
+    "fieldAmount": "Price",
+    "fieldCurrency": "Currency",
+    "fieldCycle": "Billing cycle",
+    "fieldCustomDays": "Repeat every (days)",
+    "fieldNextDate": "Next renewal date",
+    "fieldReminder": "Calendar reminder (.ics)",
+    "remind_0": "No alarm",
+    "remind_1": "1 day before",
+    "remind_3": "3 days before",
+    "remind_7": "7 days before",
+    "fieldCategory": "Category",
+    "fieldNote": "Note (optional)",
+    "fieldNotePlaceholder": "Plan tier or reminder (no passwords or card numbers)",
+    "fieldActive": "Include in active spend & calendar export",
+    "monthlyPreview": "Normalized: {mo}/mo · {yr}/yr",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "undo": "Undo",
+    "deletedMsg": "Removed {name}.",
+    "savedMsg": "Saved {name}.",
+    "clearedMsg": "Cleared {n} items.",
+    "restoredMsg": "Restored previous list.",
+    "icsExported": "Exported {n} renewal events (.ics).",
+    "icsEmpty": "Add an active subscription first to export .ics reminders.",
+    "invalidName": "Enter a service name.",
+    "invalidAmount": "Enter a price greater than 0.",
+    "invalidDate": "Choose a valid renewal date.",
+    "invalidDays": "Enter days between 1 and 3650.",
+    "shareApp": "Share Sub Radar",
+    "shareText": "Sub Radar — a calm, zero-login subscription spend tracker with multi-currency totals and .ics renewal reminders.",
+    "shareCopied": "Share link & summary copied.",
+    "shareFailed": "Could not copy automatically. Copy the page address bar instead.",
+    "ratesTitle": "Exchange rates (offline reference)",
+    "ratesHint": "Approximate offline reference rates (2026-12) anchored to USD = 1. Adjust any value below for your card or bank rate — stored only on this device.",
+    "resetRates": "Reset reference rates",
+    "ratesResetMsg": "Reference rates restored.",
+    "backupTitle": "Backup & data",
+    "backupHint": "Everything stays in your browser on this device. Export a JSON backup anytime to move devices or keep a spare copy.",
+    "exportJson": "Export JSON backup",
+    "importJson": "Import JSON backup",
+    "clearAll": "Clear all data",
+    "backupExported": "JSON backup downloaded.",
+    "backupImported": "Imported {n} subscriptions.",
+    "backupInvalid": "Could not read that backup file. Choose a Sub Radar JSON backup.",
+    "confirmClearAll": "Clear all subscriptions on this device?",
+    "guideIntro": "Track recurring streaming, SaaS, cloud, and AI bills with **no bank login** and **no item limit**. Sample subscriptions are preloaded so you can explore immediately.",
+    "guideMulti": "**Multi-currency**: Switch the display currency in the summary card to normalize monthly and yearly totals across currencies. Reference rates run offline and can be adjusted below.",
+    "guideIcs": "**Renewal calendar**: Tap **Export .ics** to download recurring events with advance alarms for Apple Calendar, Google Calendar, or Outlook.",
+    "guidePrivacy": "**Local-only privacy**: Data is saved only in this browser. Do not enter passwords or full card numbers in notes. Use **Export JSON backup** before clearing browser storage.",
+    "otherApps": "More apps by TaiOne ↗",
+    "otherAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "errorBanner": "Something went wrong while loading saved data.",
+    "reloadBtn": "Reload",
+    "resetLocalBtn": "Reset local data",
+    "upcomingBreakdown": "Category breakdown",
+    "categoryFilterActive": "Filtered: {cat}",
+    "clearFilter": "Clear",
+    "showPaused": "Paused",
+    "togglePause": "Pause",
+    "toggleResume": "Resume"
+  },
+  "zh-TW": {
+    "appName": "訂閱制支出雷達",
+    "betaBadge": "Beta",
+    "tagline": "零綁卡、零登入的純淨訂閱支出追蹤。",
+    "monthlyTotal": "每月支出",
+    "annualTotal": "年費換算",
+    "activeLabel": "使用中",
+    "activeCount": "{n} 筆使用中",
+    "pausedCount": "{n} 筆暫停",
+    "dueIn30": "未來 30 天",
+    "baseCurrency": "顯示幣別",
+    "addSub": "新增訂閱",
+    "exportIcs": "匯出 .ics",
+    "exportIcsAria": "匯出續約提醒 .ics 行事曆檔",
+    "searchLabel": "搜尋訂閱",
+    "searchPlaceholder": "搜尋服務名稱或備註…",
+    "sortLabel": "排序方式",
+    "sortRenewal": "下次續約",
+    "sortAmount": "月費最高",
+    "sortName": "名稱",
+    "allCategories": "全部",
+    "sampleBanner": "已載入範例資料，可隨時編輯。",
+    "clearSamples": "清空範例",
+    "loadSamples": "載入範例",
+    "emptyTitle": "尚未建立任何訂閱",
+    "emptyHint": "加入影音、雲端、AI 或 SaaS 訂閱，自動折算月年費並匯出續約提醒行事曆。",
+    "emptyFilter": "找不到符合條件的訂閱。",
+    "resetFilter": "顯示全部",
+    "cat_streaming": "影音",
+    "cat_music": "音樂",
+    "cat_cloud": "雲端",
+    "cat_ai": "AI",
+    "cat_productivity": "生產力",
+    "cat_gaming": "遊戲",
+    "cat_news": "新聞閱讀",
+    "cat_fitness": "運動健康",
+    "cat_other": "其他",
+    "cycle_monthly": "每月",
+    "cycle_yearly": "每年",
+    "cycle_quarterly": "每季",
+    "cycle_weekly": "每週",
+    "cycle_custom": "每 {n} 天",
+    "cycleShort_monthly": "/月",
+    "cycleShort_yearly": "/年",
+    "cycleShort_quarterly": "/季",
+    "cycleShort_weekly": "/週",
+    "cycleShort_custom": "/{n}天",
+    "perMonthEq": "{amt}/月",
+    "dueToday": "今天續約",
+    "dueTomorrow": "明天續約",
+    "dueInDays": "{n} 天後",
+    "overdueDays": "逾期 {n} 天",
+    "paused": "已暫停",
+    "editSub": "編輯訂閱",
+    "newSub": "新增訂閱",
+    "quickPresets": "常用服務快填",
+    "fieldName": "服務名稱",
+    "fieldNamePlaceholder": "例如 Netflix、iCloud+、Notion",
+    "fieldAmount": "金額",
+    "fieldCurrency": "幣別",
+    "fieldCycle": "扣款週期",
+    "fieldCustomDays": "間隔天數",
+    "fieldNextDate": "下次續約日",
+    "fieldReminder": "行事曆提前提醒（.ics）",
+    "remind_0": "不設提醒",
+    "remind_1": "前 1 天",
+    "remind_3": "前 3 天",
+    "remind_7": "前 7 天",
+    "fieldCategory": "分類",
+    "fieldNote": "備註（選填）",
+    "fieldNotePlaceholder": "方案說明或取消提示（勿填密碼與卡號）",
+    "fieldActive": "計入每月支出與 .ics 提醒匯出",
+    "monthlyPreview": "折算：{mo}/月 · {yr}/年",
+    "save": "儲存訂閱",
+    "cancel": "取消",
+    "delete": "刪除",
+    "undo": "復原",
+    "deletedMsg": "已刪除「{name}」。",
+    "savedMsg": "已儲存「{name}」。",
+    "clearedMsg": "已清空 {n} 筆資料。",
+    "restoredMsg": "已復原先前清單。",
+    "icsExported": "已匯出 {n} 筆續約提醒（.ics）。",
+    "icsEmpty": "請先保留至少 1 筆使用中的訂閱再匯出 .ics。",
+    "invalidName": "請輸入服務名稱。",
+    "invalidAmount": "請輸入大於 0 的金額。",
+    "invalidDate": "請選擇有效的續約日期。",
+    "invalidDays": "請輸入 1 到 3650 之間的天數。",
+    "shareApp": "分享訂閱制支出雷達",
+    "shareText": "訂閱制支出雷達 Sub Radar — 免綁銀行、無筆數限制的純淨訂閱支出工具，支援多幣別月年費折算與 .ics 續約行事曆匯出。",
+    "shareCopied": "已複製分享文案與網址。",
+    "shareFailed": "無法自動複製，請直接複製瀏覽器網址列。",
+    "ratesTitle": "匯率設定（離線參考值）",
+    "ratesHint": "內建 2026-12 離線近似參考匯率（以 USD = 1 為基準），可依實際刷卡匯率手動微調，僅儲存在本機。",
+    "resetRates": "恢復參考匯率",
+    "ratesResetMsg": "已恢復預設參考匯率。",
+    "backupTitle": "備份與資料管理",
+    "backupHint": "所有資料只保存在目前瀏覽器本機。可隨時一鍵匯出 JSON 備份，方便換機或留存。",
+    "exportJson": "匯出 JSON 備份",
+    "importJson": "匯入 JSON 備份",
+    "clearAll": "清空全部資料",
+    "backupExported": "已下載 JSON 備份檔。",
+    "backupImported": "已匯入 {n} 筆訂閱資料。",
+    "backupInvalid": "無法讀取此檔案，請選擇 Sub Radar 匯出的 JSON 備份檔。",
+    "confirmClearAll": "確定清空本機全部訂閱資料？",
+    "guideIntro": "手動整理影音、SaaS、雲端與 AI 訂閱，**無須綁定銀行帳密**、**無筆數上限**。開箱已預載範例，可直接編輯或體驗。",
+    "guideMulti": "**多幣別折算**：在總覽卡切換顯示幣別，即可自動折算月費與年費總額；離線參考匯率可於下方「匯率設定」微調。",
+    "guideIcs": "**續約提醒行事曆**：點擊「**匯出 .ics**」即可下載含週期與提前提醒的行事曆檔，匯入 Apple 行事曆、Google 日曆或 Outlook。",
+    "guidePrivacy": "**純本機隱私**：資料僅留在此瀏覽器，請勿在備註填寫密碼或完整卡號。清除瀏覽器資料前，建議先「**匯出 JSON 備份**」。",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "otherAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "errorBanner": "讀取本機資料時發生問題。",
+    "reloadBtn": "重新載入",
+    "resetLocalBtn": "重設本機資料",
+    "upcomingBreakdown": "分類支出佔比",
+    "categoryFilterActive": "已篩選：{cat}",
+    "clearFilter": "清除",
+    "showPaused": "暫停",
+    "togglePause": "暫停",
+    "toggleResume": "恢復"
+  },
+  "zh-CN": {
+    "appName": "订阅支出雷达",
+    "otherApps": "查看 TaiOne 的其他应用 ↗",
+    "otherAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）"
+  },
+  "ja": { "otherApps": "TaiOne の他のアプリを見る ↗", "otherAppsAria": "TaiOne の他のアプリを見る（新しいタブで開く）" },
+  "ko": { "otherApps": "TaiOne의 다른 앱 보기 ↗", "otherAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)" },
+  "es": { "otherApps": "Más apps de TaiOne ↗", "otherAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)" },
+  "pt": { "otherApps": "Mais apps de TaiOne ↗", "otherAppsAria": "Mais apps de TaiOne (abre em uma nova aba)" },
+  "fr": { "otherApps": "Autres apps de TaiOne ↗", "otherAppsAria": "Autres apps de TaiOne (s’ouvre dans un nouvel onglet)" },
+  "de": { "otherApps": "Weitere Apps von TaiOne ↗", "otherAppsAria": "Weitere Apps von TaiOne (öffnet in neuem Tab)" },
+  "it": { "otherApps": "Altre app di TaiOne ↗", "otherAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)" },
+  "ru": { "otherApps": "Другие приложения TaiOne ↗", "otherAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)" },
+  "tr": { "otherApps": "TaiOne’un diğer uygulamaları ↗", "otherAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)" },
+  "ar": { "otherApps": "تطبيقات أخرى من TaiOne ↗", "otherAppsAria": "تطبيقات أخرى من TaiOne (يُفتح في علامة تبويب جديدة)" },
+  "hi": { "otherApps": "TaiOne के अन्य ऐप ↗", "otherAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलता है)" },
+  "bn": { "otherApps": "TaiOne-এর অন্যান্য অ্যাপ ↗", "otherAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খোলে)" },
+  "id": { "otherApps": "Aplikasi lain dari TaiOne ↗", "otherAppsAria": "Aplikasi lain dari TaiOne (terbuka di tab baru)" },
+  "vi": { "otherApps": "Ứng dụng khác của TaiOne ↗", "otherAppsAria": "Ứng dụng khác của TaiOne (mở trong tab mới)" },
+  "th": { "otherApps": "แอปอื่นของ TaiOne ↗", "otherAppsAria": "แอปอื่นของ TaiOne (เปิดในแท็บใหม่)" }
+};
+
+if (typeof module === 'object' && module.exports) {
+  module.exports = { appText };
+}
+</script>
+<script>
+'use strict';
+
+// Pure domain engine for Sub Radar: currency conversion, cycle normalization,
+// renewal countdowns, RFC 5545 .ics export, and schema-versioned backup validation.
+(function (root) {
+  const SCHEMA_VERSION = 1;
+  const DEFAULT_RATES = Object.freeze({
+    USD: 1,
+    TWD: 32.0,
+    JPY: 152.0,
+    EUR: 0.92,
+    GBP: 0.79,
+    HKD: 7.78,
+    SGD: 1.34,
+    CNY: 7.25,
+    KRW: 1380.0,
+    AUD: 1.54,
+    CAD: 1.40
+  });
+  const CURRENCIES = Object.keys(DEFAULT_RATES);
+  const ZERO_DECIMAL_CURRENCIES = new Set(['TWD', 'JPY', 'KRW']);
+  const CYCLES = ['monthly', 'yearly', 'quarterly', 'weekly', 'custom'];
+  const CATEGORIES = ['streaming', 'music', 'cloud', 'ai', 'productivity', 'gaming', 'news', 'fitness', 'other'];
+  const CATEGORY_COLORS = Object.freeze({
+    streaming: '#2f5d50',
+    music: '#4f7c6f',
+    cloud: '#5f7a91',
+    ai: '#8a6240',
+    productivity: '#6e7657',
+    gaming: '#7b5f7a',
+    news: '#9a7b4f',
+    fitness: '#5a7f63',
+    other: '#8c8a80'
+  });
+
+  const PRESETS = Object.freeze([
+    { name: 'Netflix', amount: 15.49, currency: 'USD', cycle: 'monthly', category: 'streaming' },
+    { name: 'Spotify', amount: 149, currency: 'TWD', cycle: 'monthly', category: 'music' },
+    { name: 'YouTube Premium', amount: 199, currency: 'TWD', cycle: 'monthly', category: 'streaming' },
+    { name: 'iCloud+', amount: 90, currency: 'TWD', cycle: 'monthly', category: 'cloud' },
+    { name: 'ChatGPT Plus', amount: 20, currency: 'USD', cycle: 'monthly', category: 'ai' },
+    { name: 'Notion', amount: 96, currency: 'USD', cycle: 'yearly', category: 'productivity' },
+    { name: 'Google One', amount: 65, currency: 'TWD', cycle: 'monthly', category: 'cloud' },
+    { name: 'Adobe CC', amount: 59.99, currency: 'USD', cycle: 'monthly', category: 'productivity' }
+  ]);
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function formatDateISO(date) {
+    return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+  }
+
+  function parseDateISO(str) {
+    if (typeof str !== 'string') return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+    if (!m) return null;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+
+  function addDays(date, days) {
+    const dt = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    dt.setDate(dt.getDate() + days);
+    return dt;
+  }
+
+  function addCycle(date, cycle, customDays) {
+    const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+    if (cycle === 'weekly') return addDays(date, 7);
+    if (cycle === 'custom') return addDays(date, Math.max(1, Number(customDays) || 30));
+    const months = cycle === 'yearly' ? 12 : cycle === 'quarterly' ? 3 : 1;
+    const targetMonth = m + months;
+    const candidate = new Date(y, targetMonth, 1);
+    const maxDay = new Date(candidate.getFullYear(), candidate.getMonth() + 1, 0).getDate();
+    return new Date(candidate.getFullYear(), candidate.getMonth(), Math.min(d, maxDay));
+  }
+
+  function nextOccurrence(dateStr, cycle, customDays, today = new Date()) {
+    const start = parseDateISO(dateStr);
+    if (!start) return null;
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    let cur = start;
+    // Cap loop defensively for very old dates.
+    let guard = 0;
+    while (cur < todayStart && guard < 1200) {
+      cur = addCycle(cur, cycle, customDays);
+      guard++;
+    }
+    return cur;
+  }
+
+  function daysUntil(dateObj, today = new Date()) {
+    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    return Math.round((d - t) / 86400000);
+  }
+
+  function monthlyFactor(cycle, customDays) {
+    switch (cycle) {
+      case 'yearly': return 1 / 12;
+      case 'quarterly': return 1 / 3;
+      case 'weekly': return 52 / 12;
+      case 'custom': return (365.25 / Math.max(1, Number(customDays) || 30)) / 12;
+      case 'monthly':
+      default: return 1;
+    }
+  }
+
+  function safeRate(currency, rates) {
+    const table = rates && typeof rates === 'object' ? rates : DEFAULT_RATES;
+    const raw = Number(table[currency]);
+    if (Number.isFinite(raw) && raw > 0) return raw;
+    return DEFAULT_RATES[currency] || 1;
+  }
+
+  function convert(amount, fromCurrency, toCurrency, rates) {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value < 0) return 0;
+    if (fromCurrency === toCurrency) return value;
+    const usd = value / safeRate(fromCurrency, rates);
+    return usd * safeRate(toCurrency, rates);
+  }
+
+  function monthlyAmount(item, targetCurrency, rates) {
+    const base = convert(item.amount, item.currency, targetCurrency, rates);
+    return base * monthlyFactor(item.cycle, item.customDays);
+  }
+
+  function defaultBaseCurrency(lang) {
+    if (lang === 'zh-TW') return 'TWD';
+    if (lang === 'zh-CN') return 'CNY';
+    if (lang === 'ja') return 'JPY';
+    if (lang === 'ko') return 'KRW';
+    if (lang === 'fr' || lang === 'de' || lang === 'it' || lang === 'es') return 'EUR';
+    return 'USD';
+  }
+
+  function formatMoney(amount, currency, lang = 'en') {
+    const val = Number.isFinite(amount) ? amount : 0;
+    const digits = ZERO_DECIMAL_CURRENCIES.has(currency) ? 0 : 2;
+    try {
+      if (currency === 'TWD' && lang.startsWith('zh')) {
+        return 'NT$' + new Intl.NumberFormat(lang, {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0
+        }).format(val);
+      }
+      return new Intl.NumberFormat(lang, {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(val);
+    } catch {
+      return currency + ' ' + val.toFixed(digits);
+    }
+  }
+
+  function createSampleState(lang = 'en', today = new Date()) {
+    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const base = defaultBaseCurrency(lang);
+    const items = [
+      { id: 'sample-netflix', name: 'Netflix', amount: 15.49, currency: 'USD', cycle: 'monthly', customDays: 30, nextDate: formatDateISO(addDays(t, 2)), reminderDays: 3, category: 'streaming', note: 'Standard HD', active: true },
+      { id: 'sample-chatgpt', name: 'ChatGPT Plus', amount: 20, currency: 'USD', cycle: 'monthly', customDays: 30, nextDate: formatDateISO(addDays(t, 4)), reminderDays: 3, category: 'ai', note: 'Personal workspace', active: true },
+      { id: 'sample-spotify', name: 'Spotify', amount: 149, currency: 'TWD', cycle: 'monthly', customDays: 30, nextDate: formatDateISO(addDays(t, 6)), reminderDays: 1, category: 'music', note: 'Individual plan', active: true },
+      { id: 'sample-icloud', name: 'iCloud+', amount: 90, currency: 'TWD', cycle: 'monthly', customDays: 30, nextDate: formatDateISO(addDays(t, 11)), reminderDays: 1, category: 'cloud', note: '200 GB storage', active: true },
+      { id: 'sample-notion', name: 'Notion', amount: 96, currency: 'USD', cycle: 'yearly', customDays: 365, nextDate: formatDateISO(addDays(t, 19)), reminderDays: 7, category: 'productivity', note: 'Annual billing', active: true },
+      { id: 'sample-nso', name: 'Nintendo Switch Online', amount: 2400, currency: 'JPY', cycle: 'yearly', customDays: 365, nextDate: formatDateISO(addDays(t, 38)), reminderDays: 7, category: 'gaming', note: '12-month plan', active: true }
+    ];
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      baseCurrency: base,
+      rates: { ...DEFAULT_RATES },
+      isSample: true,
+      items,
+      updatedAt: new Date(t.getTime()).toISOString()
+    };
+  }
+
+  function summarize(items, baseCurrency, rates, today = new Date()) {
+    let monthlyTotal = 0;
+    let activeCount = 0;
+    let pausedCount = 0;
+    let due30Total = 0;
+    const byCategory = {};
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const horizon = addDays(todayStart, 30);
+
+    for (const item of items) {
+      if (!item.active) { pausedCount++; continue; }
+      activeCount++;
+      const mo = monthlyAmount(item, baseCurrency, rates);
+      monthlyTotal += mo;
+      const cat = CATEGORIES.includes(item.category) ? item.category : 'other';
+      byCategory[cat] = (byCategory[cat] || 0) + mo;
+
+      // Sum charges falling within [today, today + 30d]
+      let occ = nextOccurrence(item.nextDate, item.cycle, item.customDays, todayStart);
+      let guard = 0;
+      while (occ && occ <= horizon && guard < 40) {
+        due30Total += convert(item.amount, item.currency, baseCurrency, rates);
+        occ = addCycle(occ, item.cycle, item.customDays);
+        guard++;
+      }
+    }
+
+    const categories = Object.entries(byCategory)
+      .map(([category, amount]) => ({
+        category,
+        amount,
+        share: monthlyTotal > 0 ? amount / monthlyTotal : 0,
+        color: CATEGORY_COLORS[category] || CATEGORY_COLORS.other
+      }))
+      .sort((a, b) => b.amount - a.amount);
+
+    return {
+      monthlyTotal,
+      annualTotal: monthlyTotal * 12,
+      due30Total,
+      activeCount,
+      pausedCount,
+      categories
+    };
+  }
+
+  function sanitizeItem(raw, fallbackIdx = 0) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 80) : '';
+    const amount = Number(raw.amount);
+    if (!name || !Number.isFinite(amount) || amount <= 0 || amount > 1e9) return null;
+    const currency = CURRENCIES.includes(raw.currency) ? raw.currency : 'USD';
+    const cycle = CYCLES.includes(raw.cycle) ? raw.cycle : 'monthly';
+    const customDays = Math.max(1, Math.min(3650, Math.round(Number(raw.customDays) || 30)));
+    const nextDate = parseDateISO(raw.nextDate) ? raw.nextDate.trim() : formatDateISO(addDays(new Date(), 30));
+    const reminderRaw = Number(raw.reminderDays);
+    const reminderDays = [0, 1, 3, 7].includes(reminderRaw) ? reminderRaw : 3;
+    const category = CATEGORIES.includes(raw.category) ? raw.category : 'other';
+    const note = typeof raw.note === 'string' ? raw.note.trim().slice(0, 200) : '';
+    const active = raw.active !== false;
+    const id = typeof raw.id === 'string' && /^[\w-]{1,64}$/.test(raw.id)
+      ? raw.id
+      : 'sub-' + Date.now().toString(36) + '-' + fallbackIdx;
+    return { id, name, amount, currency, cycle, customDays, nextDate, reminderDays, category, note, active };
+  }
+
+  function sanitizeRates(raw) {
+    const clean = { ...DEFAULT_RATES };
+    if (raw && typeof raw === 'object') {
+      for (const code of CURRENCIES) {
+        if (code === 'USD') { clean.USD = 1; continue; }
+        const n = Number(raw[code]);
+        if (Number.isFinite(n) && n > 0 && n < 1e7) clean[code] = n;
+      }
+    }
+    return clean;
+  }
+
+  function sanitizeState(raw, fallbackLang = 'en') {
+    if (!raw || typeof raw !== 'object') return null;
+    const itemsRaw = Array.isArray(raw.items) ? raw.items : null;
+    if (!itemsRaw) return null;
+    const items = [];
+    const seen = new Set();
+    for (let i = 0; i < itemsRaw.length; i++) {
+      const clean = sanitizeItem(itemsRaw[i], i);
+      if (!clean) continue;
+      if (seen.has(clean.id)) clean.id = clean.id + '-' + i;
+      seen.add(clean.id);
+      items.push(clean);
+    }
+    const baseCurrency = CURRENCIES.includes(raw.baseCurrency) ? raw.baseCurrency : defaultBaseCurrency(fallbackLang);
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      baseCurrency,
+      rates: sanitizeRates(raw.rates),
+      isSample: Boolean(raw.isSample),
+      items,
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString()
+    };
+  }
+
+  // RFC 5545 text escaping + UTF-8 75-octet folding
+  function escapeIcsText(str) {
+    return String(str ?? '')
+      .replaceAll('\\', '\\\\')
+      .replaceAll(';', '\\;')
+      .replaceAll(',', '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  function foldIcsLine(line) {
+    const encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+    const byteLen = s => encoder ? encoder.encode(s).length : unescape(encodeURIComponent(s)).length;
+    if (byteLen(line) <= 75) return line;
+    const parts = [];
+    let current = '';
+    for (const ch of line) {
+      const next = current + ch;
+      const limit = parts.length === 0 ? 75 : 74;
+      if (byteLen(next) > limit) {
+        parts.push(current);
+        current = ch;
+      } else {
+        current = next;
+      }
+    }
+    if (current) parts.push(current);
+    return parts.join('\r\n ');
+  }
+
+  function formatIcsDate(dateObj) {
+    return dateObj.getFullYear() + pad2(dateObj.getMonth() + 1) + pad2(dateObj.getDate());
+  }
+
+  function formatIcsStamp(dateObj) {
+    return dateObj.getUTCFullYear() +
+      pad2(dateObj.getUTCMonth() + 1) +
+      pad2(dateObj.getUTCDate()) + 'T' +
+      pad2(dateObj.getUTCHours()) +
+      pad2(dateObj.getUTCMinutes()) +
+      pad2(dateObj.getUTCSeconds()) + 'Z';
+  }
+
+  function rruleFor(cycle, customDays) {
+    switch (cycle) {
+      case 'yearly': return 'FREQ=YEARLY';
+      case 'quarterly': return 'FREQ=MONTHLY;INTERVAL=3';
+      case 'weekly': return 'FREQ=WEEKLY';
+      case 'custom': return 'FREQ=DAILY;INTERVAL=' + Math.max(1, Math.round(Number(customDays) || 30));
+      case 'monthly':
+      default: return 'FREQ=MONTHLY';
+    }
+  }
+
+  function buildIcs(items, options = {}) {
+    const now = options.now instanceof Date ? options.now : new Date();
+    const baseCurrency = CURRENCIES.includes(options.baseCurrency) ? options.baseCurrency : 'USD';
+    const rates = sanitizeRates(options.rates);
+    const lang = options.lang || 'en';
+    const stamp = formatIcsStamp(now);
+    const activeItems = items.filter(it => it && it.active);
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//TaiOne//Sub Radar//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:Sub Radar Renewals'
+    ];
+
+    for (const item of activeItems) {
+      const start = nextOccurrence(item.nextDate, item.cycle, item.customDays, now);
+      if (!start) continue;
+      const end = addDays(start, 1);
+      const origPrice = formatMoney(item.amount, item.currency, lang);
+      const moEq = formatMoney(monthlyAmount(item, baseCurrency, rates), baseCurrency, lang);
+      const descParts = [
+        'Price: ' + origPrice + ' (' + item.cycle + ')',
+        'Monthly eq.: ' + moEq
+      ];
+      if (item.note) descParts.push('Note: ' + item.note);
+      descParts.push('Exported from Sub Radar');
+
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:sub-radar-' + item.id.replace(/[^A-Za-z0-9_-]/g, '') + '@taione.local');
+      lines.push('DTSTAMP:' + stamp);
+      lines.push('DTSTART;VALUE=DATE:' + formatIcsDate(start));
+      lines.push('DTEND;VALUE=DATE:' + formatIcsDate(end));
+      lines.push('RRULE:' + rruleFor(item.cycle, item.customDays));
+      lines.push('SUMMARY:' + escapeIcsText(item.name + ' (' + origPrice + ')'));
+      lines.push('DESCRIPTION:' + escapeIcsText(descParts.join('\n')));
+      if (item.reminderDays > 0) {
+        lines.push('BEGIN:VALARM');
+        lines.push('ACTION:DISPLAY');
+        lines.push('DESCRIPTION:' + escapeIcsText('Renewal reminder: ' + item.name + ' (' + origPrice + ')'));
+        lines.push('TRIGGER:-P' + item.reminderDays + 'D');
+        lines.push('END:VALARM');
+      }
+      lines.push('END:VEVENT');
+    }
+    lines.push('END:VCALENDAR');
+    return {
+      count: activeItems.length,
+      text: lines.map(foldIcsLine).join('\r\n') + '\r\n'
+    };
+  }
+
+  const api = {
+    SCHEMA_VERSION,
+    DEFAULT_RATES,
+    CURRENCIES,
+    CYCLES,
+    CATEGORIES,
+    CATEGORY_COLORS,
+    PRESETS,
+    formatDateISO,
+    parseDateISO,
+    addDays,
+    addCycle,
+    nextOccurrence,
+    daysUntil,
+    monthlyFactor,
+    convert,
+    monthlyAmount,
+    defaultBaseCurrency,
+    formatMoney,
+    createSampleState,
+    summarize,
+    sanitizeItem,
+    sanitizeRates,
+    sanitizeState,
+    escapeIcsText,
+    foldIcsLine,
+    rruleFor,
+    buildIcs
+  };
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.SubRadar = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'sub-radar.language';
+const DATA_KEY = 'sub-radar.data';
+const FEEDBACK_BASE = 'https://peterkuo.github.io/webApps/feedback/';
+const BETA_LABEL = true;
+
+const R = globalThis.SubRadar;
+const languageSel = el('language');
+const helpDialog = el('helpDialog');
+const subDialog = el('subDialog');
+const toastEl = el('toast');
+const toastTextEl = el('toastText');
+const toastUndoBtn = el('toastUndo');
+
+let toastTimer = 0;
+let undoCallback = null;
+let editingId = null;
+let activeCategory = '';
+let searchQuery = '';
+let sortMode = 'renewal';
+let hasLoadError = false;
+let clearAllArmed = false;
+let clearAllTimer = 0;
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function tr(key, vars) {
+  const lang = currentLang();
+  const pack = (typeof appText === 'object' && appText) || {};
+  let s = (pack[lang] && pack[lang][key]) || (pack.en && pack.en[key]) || key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+  }
+  return s;
+}
+
+function renderBoldText(target, raw) {
+  target.replaceChildren();
+  const parts = String(raw).split(/(\*\*[^*]+\*\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      target.append(strong);
+    } else if (part) {
+      target.append(document.createTextNode(part));
+    }
+  }
+}
+
+function showToast(message, options = {}) {
+  if (!toastEl || !toastTextEl) return;
+  const durationMs = typeof options.durationMs === 'number' ? options.durationMs : (options.onUndo ? 5000 : 1900);
+  clearTimeout(toastTimer);
+  undoCallback = typeof options.onUndo === 'function' ? options.onUndo : null;
+  toastTextEl.textContent = String(message ?? '');
+  toastUndoBtn.hidden = !undoCallback;
+  toastUndoBtn.textContent = tr('undo');
+  if (typeof toastEl.showPopover === 'function') {
+    try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+    try { toastEl.showPopover(); } catch {}
+  }
+  toastEl.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoCallback = null;
+  toastEl.classList.remove('show');
+  if (typeof toastEl.hidePopover === 'function') {
+    try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+  }
+}
+
+toastUndoBtn.onclick = () => {
+  const fn = undoCallback;
+  hideToast();
+  if (fn) fn();
+};
+
+function showErrorBar() {
+  const bar = el('errorBar');
+  if (bar) bar.hidden = false;
+}
+
+window.addEventListener('error', () => showErrorBar());
+window.addEventListener('unhandledrejection', () => showErrorBar());
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(DATA_KEY);
+    if (!raw) return R.createSampleState(currentLang());
+    const parsed = JSON.parse(raw);
+    const clean = R.sanitizeState(parsed, currentLang());
+    if (!clean) {
+      hasLoadError = true;
+      return R.createSampleState(currentLang());
+    }
+    return clean;
+  } catch {
+    hasLoadError = true;
+    return R.createSampleState(currentLang());
+  }
+}
+
+let state = loadState();
+if (hasLoadError) showErrorBar();
+
+function cloneState(s) {
+  return JSON.parse(JSON.stringify(s));
+}
+
+function saveState() {
+  state.updatedAt = new Date().toISOString();
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(state));
+  } catch {
+    // Safari private mode / quota full: keep in-memory state working safely.
+  }
+}
+
+function applyReleaseLabel() {
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  el('version').textContent = BETA_LABEL ? rel + ' · ' + tr('betaBadge') : rel;
+}
+
+// Populate static selects
+for (const code of R.CURRENCIES) {
+  el('baseCurrency').add(new Option(code, code));
+  el('subCurrency').add(new Option(code, code));
+}
+languageSel.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  languageSel.add(new Option(text.name, code));
+}
+
+function buildCategorySelect() {
+  const prev = el('subCategory').value;
+  el('subCategory').replaceChildren();
+  for (const cat of R.CATEGORIES) {
+    el('subCategory').add(new Option(tr('cat_' + cat), cat));
+  }
+  el('subCategory').value = R.CATEGORIES.includes(prev) ? prev : 'streaming';
+}
+
+function buildPresetChips() {
+  const wrap = el('presetChips');
+  wrap.replaceChildren();
+  for (const preset of R.PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-chip';
+    btn.textContent = preset.name;
+    btn.onclick = () => {
+      el('subName').value = preset.name;
+      el('subAmount').value = String(preset.amount);
+      el('subCurrency').value = preset.currency;
+      el('subCycle').value = preset.cycle;
+      el('subCategory').value = preset.category;
+      syncCustomDaysField();
+      updateMonthlyPreview();
+      el('formError').hidden = true;
+    };
+    wrap.append(btn);
+  }
+}
+
+function buildRatesGrid() {
+  const grid = el('ratesGrid');
+  grid.replaceChildren();
+  for (const code of R.CURRENCIES) {
+    const row = document.createElement('label');
+    row.className = 'rate-item';
+    const label = document.createElement('span');
+    label.textContent = code;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.inputMode = 'decimal';
+    input.step = 'any';
+    input.min = '0.0001';
+    input.value = String(state.rates[code] ?? R.DEFAULT_RATES[code]);
+    input.disabled = code === 'USD';
+    input.setAttribute('aria-label', code + ' per 1 USD');
+    input.onchange = () => {
+      const val = Number(input.value);
+      if (Number.isFinite(val) && val > 0 && val < 1e7) {
+        state.rates[code] = val;
+        saveState();
+        render();
+      } else {
+        input.value = String(state.rates[code] ?? R.DEFAULT_RATES[code]);
+      }
+    };
+    row.append(label, input);
+    grid.append(row);
+  }
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = tr('appName');
+  el('appTitle').textContent = tr('appName');
+  applyReleaseLabel();
+
+  languageSel.options[0].textContent = t.auto;
+  languageSel.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  el('subCloseBtn').setAttribute('aria-label', t.close);
+  el('baseCurrency').setAttribute('aria-label', tr('baseCurrency'));
+  el('sortSelect').setAttribute('aria-label', tr('sortLabel'));
+  el('searchInput').setAttribute('placeholder', tr('searchPlaceholder'));
+  el('subName').setAttribute('placeholder', tr('fieldNamePlaceholder'));
+  el('subNote').setAttribute('placeholder', tr('fieldNotePlaceholder'));
+  el('exportIcsBtn').setAttribute('aria-label', tr('exportIcsAria'));
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = t[node.dataset.text] || messages.en[node.dataset.text];
+  }
+  for (const node of document.querySelectorAll('[data-i18n]')) {
+    node.textContent = tr(node.dataset.i18n);
+  }
+
+  renderBoldText(el('guideIntro'), tr('guideIntro'));
+  renderBoldText(el('guideMulti'), tr('guideMulti'));
+  renderBoldText(el('guideIcs'), tr('guideIcs'));
+  renderBoldText(el('guidePrivacy'), tr('guidePrivacy'));
+
+  el('otherApps').setAttribute('aria-label', tr('otherAppsAria'));
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sub-radar', v: ver, lang: code });
+    fb.setAttribute('href', FEEDBACK_BASE + '?' + params.toString());
+  }
+
+  buildCategorySelect();
+  render();
+}
+
+function cycleLabel(item, short = false) {
+  const prefix = short ? 'cycleShort_' : 'cycle_';
+  if (item.cycle === 'custom') return tr(prefix + 'custom', { n: item.customDays || 30 });
+  return tr(prefix + item.cycle);
+}
+
+function dueBadge(item, today) {
+  if (!item.active) return { text: tr('paused'), cls: 'badge-paused' };
+  const occ = R.nextOccurrence(item.nextDate, item.cycle, item.customDays, today);
+  if (!occ) return { text: '', cls: '' };
+  const d = R.daysUntil(occ, today);
+  if (d === 0) return { text: tr('dueToday'), cls: 'badge-soon' };
+  if (d === 1) return { text: tr('dueTomorrow'), cls: 'badge-soon' };
+  if (d > 1 && d <= 3) return { text: tr('dueInDays', { n: d }), cls: 'badge-soon' };
+  if (d > 3) return { text: tr('dueInDays', { n: d }), cls: '' };
+  return { text: tr('overdueDays', { n: Math.abs(d) }), cls: 'badge-soon' };
+}
+
+function render() {
+  const lang = currentLang();
+  const today = new Date();
+  const summary = R.summarize(state.items, state.baseCurrency, state.rates, today);
+
+  el('baseCurrency').value = state.baseCurrency;
+  el('monthlyTotal').textContent = R.formatMoney(summary.monthlyTotal, state.baseCurrency, lang);
+  el('annualTotal').textContent = R.formatMoney(summary.annualTotal, state.baseCurrency, lang);
+  el('due30Total').textContent = R.formatMoney(summary.due30Total, state.baseCurrency, lang);
+  el('activeCountLabel').textContent = String(summary.activeCount);
+  el('pausedCountLabel').textContent = summary.pausedCount > 0 ? tr('pausedCount', { n: summary.pausedCount }) : '';
+  el('exportIcsBtn').disabled = summary.activeCount === 0;
+  el('sampleNotice').hidden = !state.isSample || state.items.length === 0;
+  el('clearCatFilter').hidden = !activeCategory;
+
+  // Category stacked bar & interactive legend chips
+  const bar = el('categoryBar');
+  const legend = el('categoryLegend');
+  bar.replaceChildren();
+  legend.replaceChildren();
+
+  for (const row of summary.categories) {
+    const seg = document.createElement('div');
+    seg.className = 'category-seg';
+    seg.style.width = (row.share * 100).toFixed(2) + '%';
+    seg.style.background = row.color;
+    seg.style.opacity = activeCategory && activeCategory !== row.category ? '0.28' : '1';
+    bar.append(seg);
+
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'cat-chip';
+    chip.setAttribute('aria-pressed', String(activeCategory === row.category));
+    const dot = document.createElement('span');
+    dot.className = 'cat-dot';
+    dot.style.background = row.color;
+    const label = document.createElement('span');
+    label.textContent = tr('cat_' + row.category) + ' ' + Math.round(row.share * 100) + '%';
+    chip.append(dot, label);
+    chip.onclick = () => {
+      activeCategory = activeCategory === row.category ? '' : row.category;
+      render();
+    };
+    legend.append(chip);
+  }
+
+  // Filter & sort subscription list
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = state.items.filter(item => {
+    if (activeCategory && item.category !== activeCategory) return false;
+    if (q) {
+      const hay = (item.name + ' ' + item.note + ' ' + tr('cat_' + item.category)).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (a.active !== b.active) return a.active ? -1 : 1;
+    if (sortMode === 'amount') {
+      return R.monthlyAmount(b, state.baseCurrency, state.rates) - R.monthlyAmount(a, state.baseCurrency, state.rates);
+    }
+    if (sortMode === 'name') {
+      return a.name.localeCompare(b.name, lang);
+    }
+    const da = R.nextOccurrence(a.nextDate, a.cycle, a.customDays, today) || new Date(9999, 0, 1);
+    const db = R.nextOccurrence(b.nextDate, b.cycle, b.customDays, today) || new Date(9999, 0, 1);
+    return da - db;
+  });
+
+  const list = el('subList');
+  list.replaceChildren();
+  const empty = el('emptyState');
+
+  if (filtered.length === 0) {
+    empty.hidden = false;
+    if (state.items.length === 0) {
+      el('emptyTitle').textContent = tr('emptyTitle');
+      el('emptyDesc').textContent = tr('emptyHint');
+      el('emptyActionBtn').textContent = tr('loadSamples');
+    } else {
+      el('emptyTitle').textContent = tr('emptyFilter');
+      el('emptyDesc').textContent = '';
+      el('emptyActionBtn').textContent = tr('resetFilter');
+    }
+    return;
+  }
+  empty.hidden = true;
+
+  for (const item of filtered) {
+    const li = document.createElement('li');
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'sub-card' + (item.active ? '' : ' is-paused');
+    card.onclick = () => openSubDialog(item);
+
+    const left = document.createElement('div');
+    left.className = 'sub-left';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'sub-avatar';
+    avatar.style.background = R.CATEGORY_COLORS[item.category] || R.CATEGORY_COLORS.other;
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = Array.from(item.name.trim())[0]?.toUpperCase() || '•';
+
+    const meta = document.createElement('div');
+    meta.className = 'sub-meta';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'sub-title-row';
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'sub-name';
+    nameSpan.textContent = item.name;
+    titleRow.append(nameSpan);
+
+    const badgeInfo = dueBadge(item, today);
+    if (badgeInfo.text) {
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + badgeInfo.cls;
+      badge.textContent = badgeInfo.text;
+      titleRow.append(badge);
+    }
+
+    const details = document.createElement('div');
+    details.className = 'sub-details';
+    const occ = R.nextOccurrence(item.nextDate, item.cycle, item.customDays, today);
+    const detailParts = [tr('cat_' + item.category), cycleLabel(item)];
+    if (occ) detailParts.push(R.formatDateISO(occ));
+    if (item.note) detailParts.push(item.note);
+    details.textContent = detailParts.join(' · ');
+
+    meta.append(titleRow, details);
+    left.append(avatar, meta);
+
+    const right = document.createElement('div');
+    right.className = 'sub-right';
+    right.setAttribute('dir', 'ltr');
+
+    const price = document.createElement('span');
+    price.className = 'sub-price';
+    price.textContent = R.formatMoney(item.amount, item.currency, lang) + cycleLabel(item, true);
+
+    const eq = document.createElement('span');
+    eq.className = 'sub-eq';
+    const moEq = R.monthlyAmount(item, state.baseCurrency, state.rates);
+    if (item.currency !== state.baseCurrency || item.cycle !== 'monthly') {
+      eq.textContent = '≈ ' + tr('perMonthEq', { amt: R.formatMoney(moEq, state.baseCurrency, lang) });
+    }
+
+    right.append(price, eq);
+    card.append(left, right);
+    li.append(card);
+    list.append(li);
+  }
+}
+
+function syncCustomDaysField() {
+  el('customDaysWrap').hidden = el('subCycle').value !== 'custom';
+}
+
+function updateMonthlyPreview() {
+  const amt = Number(el('subAmount').value);
+  const cur = el('subCurrency').value;
+  const cyc = el('subCycle').value;
+  const days = Number(el('subCustomDays').value) || 30;
+  if (!Number.isFinite(amt) || amt <= 0) {
+    el('monthlyPreview').textContent = tr('monthlyPreview', {
+      mo: R.formatMoney(0, state.baseCurrency, currentLang()),
+      yr: R.formatMoney(0, state.baseCurrency, currentLang())
+    });
+    return;
+  }
+  const mo = R.monthlyAmount({ amount: amt, currency: cur, cycle: cyc, customDays: days }, state.baseCurrency, state.rates);
+  el('monthlyPreview').textContent = tr('monthlyPreview', {
+    mo: R.formatMoney(mo, state.baseCurrency, currentLang()),
+    yr: R.formatMoney(mo * 12, state.baseCurrency, currentLang())
+  });
+}
+
+function openSubDialog(item = null) {
+  editingId = item ? item.id : null;
+  el('formError').hidden = true;
+  el('subDialogTitle').textContent = item ? tr('editSub') : tr('newSub');
+  el('presetBlock').hidden = Boolean(item);
+  el('subDeleteBtn').hidden = !item;
+
+  el('subName').value = item ? item.name : '';
+  el('subAmount').value = item ? String(item.amount) : '';
+  el('subCurrency').value = item ? item.currency : state.baseCurrency;
+  el('subCycle').value = item ? item.cycle : 'monthly';
+  el('subCustomDays').value = String(item ? (item.customDays || 30) : 30);
+  el('subNextDate').value = item ? item.nextDate : R.formatDateISO(R.addDays(new Date(), 30));
+  el('subReminder').value = String(item ? item.reminderDays : 3);
+  el('subCategory').value = item ? item.category : 'streaming';
+  el('subNote').value = item ? item.note : '';
+  el('subActive').checked = item ? item.active : true;
+
+  syncCustomDaysField();
+  updateMonthlyPreview();
+  subDialog.showModal();
+  el('subName').focus();
+}
+
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Wire controls
+el('help').onclick = () => {
+  buildRatesGrid();
+  helpDialog.showModal();
+};
+
+el('baseCurrency').onchange = () => {
+  state.baseCurrency = el('baseCurrency').value;
+  saveState();
+  render();
+};
+
+el('addBtn').onclick = () => openSubDialog(null);
+el('subCloseBtn').onclick = () => subDialog.close();
+el('subCancelBtn').onclick = () => subDialog.close();
+
+el('subCycle').onchange = () => { syncCustomDaysField(); updateMonthlyPreview(); };
+el('subAmount').oninput = updateMonthlyPreview;
+el('subCurrency').onchange = updateMonthlyPreview;
+el('subCustomDays').oninput = updateMonthlyPreview;
+
+el('subForm').onsubmit = event => {
+  event.preventDefault();
+  const name = el('subName').value.trim();
+  const amount = Number(el('subAmount').value);
+  const cycle = el('subCycle').value;
+  const customDays = Math.round(Number(el('subCustomDays').value));
+  const nextDate = el('subNextDate').value;
+
+  const err = el('formError');
+  if (!name) { err.textContent = tr('invalidName'); err.hidden = false; el('subName').focus(); return; }
+  if (!Number.isFinite(amount) || amount <= 0) { err.textContent = tr('invalidAmount'); err.hidden = false; el('subAmount').focus(); return; }
+  if (cycle === 'custom' && (!Number.isFinite(customDays) || customDays < 1 || customDays > 3650)) {
+    err.textContent = tr('invalidDays'); err.hidden = false; el('subCustomDays').focus(); return;
+  }
+  if (!R.parseDateISO(nextDate)) { err.textContent = tr('invalidDate'); err.hidden = false; el('subNextDate').focus(); return; }
+
+  const entry = R.sanitizeItem({
+    id: editingId || ('sub-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6)),
+    name,
+    amount,
+    currency: el('subCurrency').value,
+    cycle,
+    customDays: cycle === 'custom' ? customDays : 30,
+    nextDate,
+    reminderDays: Number(el('subReminder').value),
+    category: el('subCategory').value,
+    note: el('subNote').value.trim(),
+    active: el('subActive').checked
+  });
+
+  if (!entry) return;
+  const prev = cloneState(state);
+  if (editingId) {
+    const idx = state.items.findIndex(it => it.id === editingId);
+    if (idx >= 0) state.items[idx] = entry;
+  } else {
+    state.items.push(entry);
+  }
+  // Once user actively edits/adds, clear the sample notice gently if empty replacement happened only on explicit clear.
+  if (state.isSample && !editingId) state.isSample = false;
+  saveState();
+  subDialog.close();
+  render();
+  showToast(tr('savedMsg', { name: entry.name }), {
+    onUndo: () => { state = prev; saveState(); render(); showToast(tr('restoredMsg')); }
+  });
+};
+
+el('subDeleteBtn').onclick = () => {
+  if (!editingId) return;
+  const idx = state.items.findIndex(it => it.id === editingId);
+  if (idx < 0) return;
+  const prev = cloneState(state);
+  const removed = state.items[idx];
+  state.items.splice(idx, 1);
+  saveState();
+  subDialog.close();
+  render();
+  showToast(tr('deletedMsg', { name: removed.name }), {
+    durationMs: 5000,
+    onUndo: () => { state = prev; saveState(); render(); showToast(tr('restoredMsg')); }
+  });
+};
+
+el('exportIcsBtn').onclick = () => {
+  const result = R.buildIcs(state.items, {
+    baseCurrency: state.baseCurrency,
+    rates: state.rates,
+    lang: currentLang(),
+    now: new Date()
+  });
+  if (result.count === 0) {
+    showToast(tr('icsEmpty'));
+    return;
+  }
+  triggerDownload('sub-radar-renewals.ics', result.text, 'text/calendar;charset=utf-8');
+  showToast(tr('icsExported', { n: result.count }));
+};
+
+el('clearSamplesBtn').onclick = () => {
+  const prev = cloneState(state);
+  const count = state.items.length;
+  state.items = [];
+  state.isSample = false;
+  activeCategory = '';
+  saveState();
+  render();
+  showToast(tr('clearedMsg', { n: count }), {
+    durationMs: 5000,
+    onUndo: () => { state = prev; saveState(); render(); showToast(tr('restoredMsg')); }
+  });
+};
+
+el('searchInput').oninput = () => {
+  searchQuery = el('searchInput').value;
+  render();
+};
+
+el('sortSelect').onchange = () => {
+  sortMode = el('sortSelect').value;
+  render();
+};
+
+el('clearCatFilter').onclick = () => {
+  activeCategory = '';
+  render();
+};
+
+el('emptyActionBtn').onclick = () => {
+  if (state.items.length === 0) {
+    state = R.createSampleState(currentLang());
+    activeCategory = '';
+    searchQuery = '';
+    el('searchInput').value = '';
+    saveState();
+    render();
+  } else {
+    activeCategory = '';
+    searchQuery = '';
+    el('searchInput').value = '';
+    render();
+  }
+};
+
+el('resetRatesBtn').onclick = () => {
+  state.rates = { ...R.DEFAULT_RATES };
+  saveState();
+  buildRatesGrid();
+  render();
+  showToast(tr('ratesResetMsg'));
+};
+
+el('exportJsonBtn').onclick = () => {
+  const filename = 'sub-radar-backup-' + R.formatDateISO(new Date()) + '.json';
+  triggerDownload(filename, JSON.stringify(state, null, 2) + '\n', 'application/json;charset=utf-8');
+  showToast(tr('backupExported'));
+};
+
+el('importJsonInput').onchange = async event => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const clean = R.sanitizeState(parsed, currentLang());
+    if (!clean) throw Error('Invalid backup');
+    const prev = cloneState(state);
+    state = clean;
+    activeCategory = '';
+    saveState();
+    buildRatesGrid();
+    render();
+    showToast(tr('backupImported', { n: state.items.length }), {
+      durationMs: 5000,
+      onUndo: () => { state = prev; saveState(); buildRatesGrid(); render(); showToast(tr('restoredMsg')); }
+    });
+  } catch {
+    showToast(tr('backupInvalid'), { durationMs: 3200 });
+  }
+};
+
+function resetClearAllBtn() {
+  clearAllArmed = false;
+  clearTimeout(clearAllTimer);
+  el('clearAllBtn').textContent = tr('clearAll');
+}
+
+el('clearAllBtn').onclick = () => {
+  if (!clearAllArmed) {
+    clearAllArmed = true;
+    el('clearAllBtn').textContent = tr('confirmClearAll');
+    clearAllTimer = setTimeout(resetClearAllBtn, 4500);
+    return;
+  }
+  resetClearAllBtn();
+  const prev = cloneState(state);
+  const count = state.items.length;
+  state.items = [];
+  state.isSample = false;
+  activeCategory = '';
+  saveState();
+  render();
+  showToast(tr('clearedMsg', { n: count }), {
+    durationMs: 5000,
+    onUndo: () => { state = prev; saveState(); render(); showToast(tr('restoredMsg')); }
+  });
+};
+
+el('shareBtn').onclick = async () => {
+  const shareUrl = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/sub-radar/'
+    : location.origin + location.pathname;
+  const text = tr('shareText');
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: tr('appName'), text, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text + '\n' + shareUrl);
+    showToast(tr('shareCopied'));
+  } catch {
+    showToast(tr('shareFailed'), { durationMs: 2800 });
+  }
+};
+
+languageSel.onchange = () => {
+  choice = matchLanguage(languageSel.value);
+  try {
+    if (choice) localStorage.setItem(LANG_KEY, choice);
+    else localStorage.removeItem(LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+el('reloadApp').onclick = () => history.go(0);
+el('resetCorrupt').onclick = () => {
+  try { localStorage.removeItem(DATA_KEY); } catch {}
+  state = R.createSampleState(currentLang());
+  saveState();
+  el('errorBar').hidden = true;
+  render();
+  showToast(tr('restoredMsg'));
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+// Keyboard shortcut: '?' opens Help when not typing in an input.
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  const tag = event.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (event.key === '?' && !helpDialog.open && !subDialog.open) {
+    event.preventDefault();
+    buildRatesGrid();
+    helpDialog.showModal();
+  }
+});
+
+buildPresetChips();
+translate();
+</script>
+</body>
+</html>

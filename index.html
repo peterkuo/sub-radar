@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Sub Radar — a private, zero-login subscription spend tracker with multi-currency totals and .ics renewal reminders.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sub Radar">
+  <meta property="og:description" content="Track recurring streaming, cloud, AI, and SaaS bills offline. Multi-currency totals and .ics renewal calendar export, zero bank login.">
+  <title>Sub Radar</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app-text.js"></script>
+  <script defer src="./radar.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBar" class="error-bar" role="alert" hidden>
+    <span data-i18n="errorBanner">Something went wrong while loading saved data.</span>
+    <div class="error-actions">
+      <button id="reloadApp" type="button" class="btn-subtle" data-i18n="reloadBtn">Reload</button>
+      <button id="resetCorrupt" type="button" class="btn-danger-ghost" data-i18n="resetLocalBtn">Reset local data</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5"/>
+            <circle cx="12" cy="12" r="4.5" stroke-opacity="0.55"/>
+            <line x1="12" y1="12" x2="18" y2="6.2"/>
+            <circle cx="16.2" cy="7.9" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <strong id="appTitle">Sub Radar</strong>
+        <span class="release-line" dir="ltr">
+          <small id="version"></small>
+          <small class="author-by">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <aside class="radar-panel" aria-label="Summary">
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="eyebrow" data-i18n="monthlyTotal">Monthly spend</span>
+              <output id="monthlyTotal" class="hero-amount" dir="ltr">$0.00</output>
+            </div>
+            <label class="currency-pick">
+              <span class="sr-only" data-i18n="baseCurrency">Display currency</span>
+              <select id="baseCurrency" aria-label="Display currency"></select>
+            </label>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <span class="kpi-label" data-i18n="annualTotal">Yearly</span>
+              <span id="annualTotal" class="kpi-value" dir="ltr">$0.00</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label" data-i18n="dueIn30">Next 30d</span>
+              <span id="due30Total" class="kpi-value" dir="ltr">$0.00</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label" data-i18n="activeLabel">Active</span>
+              <span id="activeCountLabel" class="kpi-value" dir="ltr">0</span>
+              <span id="pausedCountLabel" class="kpi-sub"></span>
+            </div>
+          </div>
+
+          <div class="breakdown-block">
+            <div class="breakdown-head">
+              <span class="eyebrow" data-i18n="upcomingBreakdown">Category breakdown</span>
+              <button id="clearCatFilter" type="button" class="text-btn" hidden data-i18n="clearFilter">Clear</button>
+            </div>
+            <div id="categoryBar" class="category-bar" aria-hidden="true"></div>
+            <div id="categoryLegend" class="category-legend"></div>
+          </div>
+        </section>
+
+        <div class="primary-actions">
+          <button id="addBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span data-i18n="addSub">Add subscription</span>
+          </button>
+          <button id="exportIcsBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2.5"/>
+              <line x1="8" y1="3" x2="8" y2="7"/>
+              <line x1="16" y1="3" x2="16" y2="7"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span data-i18n="exportIcs">Export .ics</span>
+          </button>
+        </div>
+
+        <div id="sampleNotice" class="sample-notice" hidden>
+          <span data-i18n="sampleBanner">Sample data loaded so you can try everything right away.</span>
+          <button id="clearSamplesBtn" type="button" class="btn-danger-text" data-i18n="clearSamples">Clear sample data</button>
+        </div>
+      </aside>
+
+      <section class="list-panel" aria-label="Subscriptions">
+        <div class="toolbar">
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+            <span class="sr-only" data-i18n="searchLabel">Search subscriptions</span>
+            <input id="searchInput" type="search" placeholder="Search services or notes…">
+          </label>
+          <label class="sort-wrap">
+            <span class="sr-only" data-i18n="sortLabel">Sort by</span>
+            <select id="sortSelect" aria-label="Sort by">
+              <option value="renewal" data-i18n="sortRenewal">Next renewal</option>
+              <option value="amount" data-i18n="sortAmount">Highest monthly</option>
+              <option value="name" data-i18n="sortName">Name</option>
+            </select>
+          </label>
+        </div>
+
+        <ul id="subList" class="sub-list" aria-live="polite"></ul>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="4"/>
+            <line x1="12" y1="12" x2="18.2" y2="5.8"/>
+          </svg>
+          <h2 id="emptyTitle" data-i18n="emptyTitle">No subscriptions yet</h2>
+          <p id="emptyDesc" data-i18n="emptyHint">Add your streaming, cloud, AI, or SaaS plans to track monthly totals and export renewal reminders.</p>
+          <div class="empty-actions">
+            <button id="emptyActionBtn" type="button" class="btn-secondary" data-i18n="loadSamples">Load sample data</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="subDialog" aria-labelledby="subDialogTitle">
+    <form id="subForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="subDialogTitle" data-i18n="newSub">Add subscription</h2>
+        <button id="subCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+
+      <div id="presetBlock" class="preset-block">
+        <span class="field-label" data-i18n="quickPresets">Quick presets</span>
+        <div id="presetChips" class="preset-chips"></div>
+      </div>
+
+      <div class="field">
+        <label for="subName" data-i18n="fieldName">Service name</label>
+        <input id="subName" type="text" maxlength="80" autocomplete="off" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field field-grow">
+          <label for="subAmount" data-i18n="fieldAmount">Price</label>
+          <input id="subAmount" type="number" inputmode="decimal" min="0.01" step="any" required>
+        </div>
+        <div class="field field-narrow">
+          <label for="subCurrency" data-i18n="fieldCurrency">Currency</label>
+          <select id="subCurrency"></select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field field-grow">
+          <label for="subCycle" data-i18n="fieldCycle">Billing cycle</label>
+          <select id="subCycle">
+            <option value="monthly" data-i18n="cycle_monthly">Monthly</option>
+            <option value="yearly" data-i18n="cycle_yearly">Yearly</option>
+            <option value="quarterly" data-i18n="cycle_quarterly">Quarterly</option>
+            <option value="weekly" data-i18n="cycle_weekly">Weekly</option>
+            <option value="custom" data-i18n="cycle_custom">Every N days</option>
+          </select>
+        </div>
+        <div id="customDaysWrap" class="field field-narrow" hidden>
+          <label for="subCustomDays" data-i18n="fieldCustomDays">Days</label>
+          <input id="subCustomDays" type="number" inputmode="numeric" min="1" max="3650" value="30">
+        </div>
+      </div>
+
+      <p id="monthlyPreview" class="preview-pill" dir="ltr"></p>
+
+      <div class="field-row">
+        <div class="field field-grow">
+          <label for="subNextDate" data-i18n="fieldNextDate">Next renewal date</label>
+          <input id="subNextDate" type="date" required>
+        </div>
+        <div class="field field-narrow">
+          <label for="subReminder" data-i18n="fieldReminder">Reminder</label>
+          <select id="subReminder">
+            <option value="3" data-i18n="remind_3">3 days before</option>
+            <option value="1" data-i18n="remind_1">1 day before</option>
+            <option value="7" data-i18n="remind_7">7 days before</option>
+            <option value="0" data-i18n="remind_0">No alarm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="subCategory" data-i18n="fieldCategory">Category</label>
+        <select id="subCategory"></select>
+      </div>
+
+      <div class="field">
+        <label for="subNote" data-i18n="fieldNote">Note (optional)</label>
+        <input id="subNote" type="text" maxlength="200" autocomplete="off">
+      </div>
+
+      <label class="checkbox-row">
+        <input id="subActive" type="checkbox" checked>
+        <span data-i18n="fieldActive">Include in active spend &amp; calendar export</span>
+      </label>
+
+      <p id="formError" class="form-error" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button id="subDeleteBtn" type="button" class="btn-danger-ghost" hidden data-i18n="delete">Delete</button>
+        <div class="dialog-actions-end">
+          <button id="subCancelBtn" type="button" class="btn-subtle" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-i18n="save">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close" class="icon-btn">×</button>
+    </form>
+
+    <div class="help-top-controls">
+      <button id="shareBtn" type="button" class="btn-secondary btn-full">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5"/>
+          <circle cx="6" cy="12" r="2.5"/>
+          <circle cx="18" cy="19" r="2.5"/>
+          <line x1="8.2" y1="10.7" x2="15.8" y2="6.3"/>
+          <line x1="8.2" y1="13.3" x2="15.8" y2="17.7"/>
+        </svg>
+        <span data-i18n="shareApp">Share Sub Radar</span>
+      </button>
+
+      <label class="lang-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+    </div>
+
+    <div class="guide-copy">
+      <p id="guideIntro"></p>
+      <p id="guideMulti"></p>
+      <p id="guideIcs"></p>
+      <p id="guidePrivacy"></p>
+    </div>
+
+    <details id="ratesPanel" class="accordion">
+      <summary data-i18n="ratesTitle">Exchange rates (offline reference)</summary>
+      <p class="muted-small" data-i18n="ratesHint"></p>
+      <div id="ratesGrid" class="rates-grid" dir="ltr"></div>
+      <button id="resetRatesBtn" type="button" class="btn-subtle btn-sm" data-i18n="resetRates">Reset reference rates</button>
+    </details>
+
+    <details id="backupPanel" class="accordion">
+      <summary data-i18n="backupTitle">Backup &amp; data</summary>
+      <p class="muted-small" data-i18n="backupHint"></p>
+      <div class="backup-actions">
+        <button id="exportJsonBtn" type="button" class="btn-secondary" data-i18n="exportJson">Export JSON backup</button>
+        <label class="btn-subtle file-btn" for="importJsonInput">
+          <span data-i18n="importJson">Import JSON backup</span>
+          <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <div class="danger-zone">
+        <button id="clearAllBtn" type="button" class="btn-danger-ghost" data-i18n="clearAll">Clear all data</button>
+      </div>
+    </details>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sub-radar.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-i18n="otherApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sub-radar&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-i18n="undo">Undo</button>
+  </div>
+</body>
+</html>
